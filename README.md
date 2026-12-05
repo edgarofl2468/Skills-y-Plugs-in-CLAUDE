@@ -1,12 +1,14 @@
 # Skills y Plugs-in para Claude Code
 
-Pipeline de investigación automatizada **YouTube → NotebookLM** con dos habilidades de
-proyecto para Claude Code:
+Pipeline de investigación automatizada **YouTube → NotebookLM** y extracción de contenido
+de videos (TikTok, YouTube, enlaces, clases grabadas) con tres habilidades de proyecto para
+Claude Code:
 
 | Habilidad | Qué hace | Basada en |
 |---|---|---|
 | `yt-research` | Busca videos por tema y extrae título, vistas, autor, duración, URL, fecha y vistas por día; ordena por relevancia, fecha, vistas o tendencia | [yt-dlp](https://github.com/yt-dlp/yt-dlp) |
 | `notebooklm` | Crea cuadernos, sube URLs de YouTube como fuentes, pide análisis con citas y genera infografías, presentaciones, tarjetas de estudio, cuestionarios, informes, audio y video | [notebooklm-py](https://github.com/teng-lin/notebooklm-py) (API no oficial de Teng Lin) |
+| `media-extract` | Descarga videos de TikTok (incluidas tus colecciones), YouTube, enlaces web o clases grabadas locales; extrae metadatos, audio, transcripción con marcas de tiempo y fotogramas clave; Claude los mira y redacta apuntes ampliados | [yt-dlp](https://github.com/yt-dlp/yt-dlp), [faster-whisper](https://github.com/SYSTRAN/faster-whisper), ffmpeg |
 
 ## Instalación
 
@@ -69,6 +71,33 @@ Si no indicas el tema, Claude te lo preguntará antes de empezar. Los resultados
 (`videos.json`, `notebook.json`, `analisis.md`, la infografía) quedan en
 `research/<tema>/`.
 
+### Extraer y ampliar videos (media-extract)
+
+> Entra a mi colección de TikTok https://www.tiktok.com/@miusuario/collection/Ideas-7371330159376370462,
+> extrae la información de cada video (audio, imágenes, texto) y amplíala en apuntes.
+
+> Transcribe y amplía esta clase grabada: `C:\Users\yo\Videos\clase-01.mp4`
+
+> Haz apuntes ampliados de estos videos: https://www.youtube.com/watch?v=… https://vimeo.com/…
+
+Resultado en `media/<nombre>/`: por video `ficha.md`, `transcript.md` (+ `.srt`),
+`audio.mp3`, `frames/`, `contact_sheet_*.jpg` y `ampliado.md`; con varios videos,
+`informe.md`. La primera transcripción descarga el modelo de Whisper (~500 MB con el
+modelo `small`). No hace falta instalar ffmpeg: viene con `imageio-ffmpeg`.
+
+**Tu cuenta de TikTok** (solo para colecciones privadas o videos que piden sesión):
+
+- Lo más fácil: ten TikTok abierto con tu sesión en **Firefox** y pide a Claude que use
+  `--cookies-from-browser firefox` (en Windows, Chrome y Edge suelen fallar por su
+  cifrado de cookies).
+- O exporta tus cookies con la extensión "Get cookies.txt LOCALLY" (en tiktok.com con la
+  sesión iniciada) y guárdalas en `~/.config/media-extract/cookies.txt`
+  (`C:\Users\<usuario>\.config\media-extract\cookies.txt`). El script las usa solas.
+
+Nunca escribas tu contraseña ni pegues cookies en el chat. Para Favoritos que no están en
+una colección o tus "Me gusta": en TikTok, Ajustes → Cuenta → Descargar tus datos (JSON), y
+pásale el archivo a Claude.
+
 También puedes usar los scripts directamente:
 
 ```bash
@@ -77,6 +106,11 @@ También puedes usar los scripts directamente:
 
 .venv/bin/python .claude/skills/notebooklm/scripts/nlm_ingest.py \
   --videos research/tema/videos.json --title "Investigación: tema"
+
+.venv/bin/python .claude/skills/media-extract/scripts/media_extract.py \
+  "https://www.tiktok.com/@usuario/collection/Nombre-123" -o media/nombre --list-only
+.venv/bin/python .claude/skills/media-extract/scripts/media_extract.py \
+  clase-01.mp4 -o media/clases --language es --model small
 ```
 
 ## Sesiones en la nube (claude.ai/code)
@@ -86,6 +120,10 @@ Las dependencias se instalan solas al iniciar la sesión (hook `SessionStart` en
 
 - La política de red del entorno debe permitir `www.youtube.com`, `youtube.com`,
   `notebooklm.google.com`, `accounts.google.com` y `*.googleapis.com`.
+- `media-extract` necesita además `huggingface.co` (modelos de Whisper) y, para descargar
+  videos, TikTok y los servidores de video de YouTube (`*.googlevideo.com`), que cambian
+  constantemente; en la práctica úsala en tu Claude Code local. Los archivos que subas a la
+  sesión sí se procesan.
 - No hay navegador para `notebooklm login`. Lo más sencillo es usar el pipeline en tu
   Claude Code local. Para servidores sin pantalla, notebooklm-py documenta la
   autenticación con *master token* (`notebooklm login --master-token`); ver
@@ -101,6 +139,8 @@ Las dependencias se instalan solas al iniciar la sesión (hook `SessionStart` en
   skills/notebooklm/SKILL.md            flujo: sesión → cuaderno → análisis → entregables
   skills/notebooklm/reference.md        referencia oficial de notebooklm-py 0.8.4 (MIT)
   skills/notebooklm/scripts/nlm_ingest.py
+  skills/media-extract/SKILL.md         flujo: entrada → extracción → apuntes ampliados
+  skills/media-extract/scripts/media_extract.py
 CLAUDE.md                               pipeline completo y regla de "pregunta el tema"
 requirements.txt
 scripts/setup.sh

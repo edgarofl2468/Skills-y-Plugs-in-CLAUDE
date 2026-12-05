@@ -15,3 +15,4 @@ fi
 echo "Listo:"
 echo "  yt-dlp      $(.venv/bin/yt-dlp --version)"
 echo "  notebooklm  $(.venv/bin/notebooklm --version)"
+echo "  whisper     faster-whisper $(.venv/bin/python -c 'import faster_whisper; print(faster_whisper.__version__)')"

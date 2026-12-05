@@ -5,3 +5,6 @@ __pycache__/
 .notebooklm/
 storage_state.json
 master_token.json
+# media-extract: salidas (audio, fotogramas, videos) y cookies de sesión: nunca al repositorio
+media/
+*cookies*.txt

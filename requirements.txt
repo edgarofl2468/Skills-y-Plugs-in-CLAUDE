@@ -1,5 +1,12 @@
-# Dependencias de las habilidades yt-research y notebooklm.
-# yt-dlp sin tope: YouTube cambia a menudo y conviene la versión más reciente.
-yt-dlp>=2026.8.19
+# Dependencias de las habilidades yt-research, notebooklm y media-extract.
+# yt-dlp sin tope: YouTube y TikTok cambian a menudo y conviene la versión más reciente.
+#   default   -> yt-dlp-ejs (resolver los retos JavaScript de YouTube al descargar)
+#   deno      -> motor JavaScript que usa yt-dlp-ejs (se instala dentro de .venv)
+#   curl-cffi -> imita a un navegador real (TikTok y otros sitios lo exigen)
+yt-dlp[default,deno,curl-cffi]>=2026.11.23
 # API no oficial de NotebookLM (Teng Lin); [browser] trae Playwright para `notebooklm login`.
 notebooklm-py[browser]>=0.8.4,<0.9
+# media-extract: transcripción local (Whisper), fotogramas/hojas de contacto y ffmpeg portátil.
+faster-whisper>=1.2
+pillow>=11
+imageio-ffmpeg>=0.6
