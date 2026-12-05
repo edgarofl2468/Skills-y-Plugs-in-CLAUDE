@@ -1,5 +1,11 @@
-# Dependencias de las habilidades yt-research y notebooklm.
-# yt-dlp sin tope: YouTube cambia a menudo y conviene la versión más reciente.
-yt-dlp>=2026.8.19
+# Dependencias de las habilidades yt-research, notebooklm y media-extract.
+# yt-dlp sin tope: YouTube, TikTok e Instagram cambian a menudo; conviene la versión más reciente.
+# [curl-cffi] imita a un navegador real (lo necesita TikTok en muchos casos).
+yt-dlp[default,curl-cffi]>=2026.8.19
 # API no oficial de NotebookLM (Teng Lin); [browser] trae Playwright para `notebooklm login`.
 notebooklm-py[browser]>=0.8.4,<0.9
+# media-extract: publicaciones de imágenes (carruseles de Instagram, fotos de TikTok).
+gallery-dl>=1.30
+# media-extract: transcripción local con Whisper (CPU, sin clave de API).
+faster-whisper>=1.1
+# media-extract también necesita ffmpeg/ffprobe en el sistema (no se instala con pip).

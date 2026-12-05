@@ -15,3 +15,10 @@ fi
 echo "Listo:"
 echo "  yt-dlp      $(.venv/bin/yt-dlp --version)"
 echo "  notebooklm  $(.venv/bin/notebooklm --version)"
+echo "  gallery-dl  $(.venv/bin/gallery-dl --version)"
+if command -v ffmpeg >/dev/null 2>&1; then
+  echo "  ffmpeg      $(ffmpeg -version | head -1 | cut -d' ' -f3)"
+else
+  echo "  ffmpeg      NO ENCONTRADO: media-extract lo necesita" >&2
+  echo "              (Mac: brew install ffmpeg · Linux: sudo apt install ffmpeg)" >&2
+fi

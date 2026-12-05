@@ -7,6 +7,10 @@ Este repositorio contiene dos habilidades de proyecto en `.claude/skills/`:
 - `notebooklm`: crea cuadernos de NotebookLM, sube URLs como fuentes, pide análisis y
   genera entregables (infografías, presentaciones, tarjetas de estudio…) con
   notebooklm-py.
+- `media-extract`: descarga videos de YouTube, TikTok, Instagram (y otros sitios) y extrae
+  audio, transcripción con marcas de tiempo, fotogramas clave y una hoja de contactos en
+  `media/<plataforma>-<id>/`. Úsala cuando el usuario pegue un enlace de video y pida
+  verlo, resumirlo, transcribirlo o sacar audio/imágenes; mira los fotogramas con Read.
 
 Dependencias en `.venv` (se crean con `scripts/setup.sh`). Ejecuta todo desde la raíz del
 repositorio.

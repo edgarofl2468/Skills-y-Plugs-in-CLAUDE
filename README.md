@@ -7,10 +7,15 @@ proyecto para Claude Code:
 |---|---|---|
 | `yt-research` | Busca videos por tema y extrae título, vistas, autor, duración, URL, fecha y vistas por día; ordena por relevancia, fecha, vistas o tendencia | [yt-dlp](https://github.com/yt-dlp/yt-dlp) |
 | `notebooklm` | Crea cuadernos, sube URLs de YouTube como fuentes, pide análisis con citas y genera infografías, presentaciones, tarjetas de estudio, cuestionarios, informes, audio y video | [notebooklm-py](https://github.com/teng-lin/notebooklm-py) (API no oficial de Teng Lin) |
+| `media-extract` | Descarga videos de **YouTube, TikTok, Instagram** (y otros sitios) y extrae audio MP3, transcripción con marcas de tiempo, fotogramas clave, hoja de contactos y metadatos, para que Claude pueda "ver" y "escuchar" el video | [yt-dlp](https://github.com/yt-dlp/yt-dlp), [gallery-dl](https://github.com/mikf/gallery-dl), [faster-whisper](https://github.com/SYSTRAN/faster-whisper), ffmpeg |
 
 ## Instalación
 
-Requiere Python 3.10+.
+Requiere Python 3.10+ y, para `media-extract`, **ffmpeg** en el sistema:
+
+- Mac: `brew install ffmpeg`
+- Windows: `winget install Gyan.FFmpeg` (cierra y abre PowerShell después)
+- Linux: `sudo apt install ffmpeg`
 
 ### Mac / Linux
 
@@ -69,6 +74,29 @@ Si no indicas el tema, Claude te lo preguntará antes de empezar. Los resultados
 (`videos.json`, `notebook.json`, `analisis.md`, la infografía) quedan en
 `research/<tema>/`.
 
+### Ver y escuchar videos (media-extract)
+
+Pega un enlace y pide lo que necesites:
+
+> Mira este TikTok y dime qué muestra y qué dice: https://www.tiktok.com/@usuario/video/123
+
+> Saca el audio, la transcripción y las capturas de cada escena de este reel:
+> https://www.instagram.com/reel/ABC123/
+
+Claude descarga el video, extrae `audio.mp3`, `transcript.txt` (subtítulos de YouTube o
+Whisper local), fotogramas en `frames/` y una `contact_sheet.jpg`, y los analiza. Todo
+queda en `media/<plataforma>-<id>/` (carpeta ignorada por git).
+
+```bash
+.venv/bin/python .claude/skills/media-extract/scripts/media_extract.py "URL" \
+  --mode scene --frames 16              # fotogramas en cada cambio de escena
+.venv/bin/python .claude/skills/media-extract/scripts/media_extract.py "URL" \
+  --cookies-from-browser chrome         # Instagram / contenido que pide sesión
+```
+
+La primera transcripción con Whisper descarga el modelo (`small`, ≈480 MB); después
+funciona sin internet. Descarga solo contenido que tengas derecho a usar.
+
 También puedes usar los scripts directamente:
 
 ```bash
@@ -85,7 +113,10 @@ Las dependencias se instalan solas al iniciar la sesión (hook `SessionStart` en
 `.claude/settings.json`). Para que el pipeline funcione allí:
 
 - La política de red del entorno debe permitir `www.youtube.com`, `youtube.com`,
-  `notebooklm.google.com`, `accounts.google.com` y `*.googleapis.com`.
+  `notebooklm.google.com`, `accounts.google.com` y `*.googleapis.com`. Para
+  `media-extract` además: `*.googlevideo.com`, `www.tiktok.com`, `*.tiktokcdn.com`,
+  `www.instagram.com`, `*.cdninstagram.com`, `*.fbcdn.net` y `huggingface.co` (modelo
+  Whisper).
 - No hay navegador para `notebooklm login`. Lo más sencillo es usar el pipeline en tu
   Claude Code local. Para servidores sin pantalla, notebooklm-py documenta la
   autenticación con *master token* (`notebooklm login --master-token`); ver
@@ -101,6 +132,8 @@ Las dependencias se instalan solas al iniciar la sesión (hook `SessionStart` en
   skills/notebooklm/SKILL.md            flujo: sesión → cuaderno → análisis → entregables
   skills/notebooklm/reference.md        referencia oficial de notebooklm-py 0.8.4 (MIT)
   skills/notebooklm/scripts/nlm_ingest.py
+  skills/media-extract/SKILL.md         descargar video → audio, transcripción, fotogramas
+  skills/media-extract/scripts/media_extract.py
 CLAUDE.md                               pipeline completo y regla de "pregunta el tema"
 requirements.txt
 scripts/setup.sh
