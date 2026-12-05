@@ -1,16 +1,15 @@
 # Pipeline de investigación: YouTube → NotebookLM
 
-Este repositorio contiene dos habilidades de proyecto en `.claude/skills/`:
+Este repositorio contiene tres habilidades de proyecto en `.claude/skills/`:
 
 - `yt-research`: busca videos de YouTube con yt-dlp y extrae título, vistas, autor,
   duración y URL.
 - `notebooklm`: crea cuadernos de NotebookLM, sube URLs como fuentes, pide análisis y
   genera entregables (infografías, presentaciones, tarjetas de estudio…) con
   notebooklm-py.
-- `media-extract`: descarga videos de YouTube, TikTok, Instagram (y otros sitios) y extrae
-  audio, transcripción con marcas de tiempo, fotogramas clave y una hoja de contactos en
-  `media/<plataforma>-<id>/`. Úsala cuando el usuario pegue un enlace de video y pida
-  verlo, resumirlo, transcribirlo o sacar audio/imágenes; mira los fotogramas con Read.
+- `media-extract`: extrae el contenido de videos y grabaciones (TikTok y sus colecciones,
+  YouTube, Instagram -incluidos carruseles de fotos-, enlaces web, clases grabadas locales): metadatos, audio, transcripción con marcas
+  de tiempo y fotogramas clave; luego Claude redacta apuntes ampliados (`ampliado.md`).
 
 Dependencias en `.venv` (se crean con `scripts/setup.sh`). Ejecuta todo desde la raíz del
 repositorio.
@@ -44,3 +43,18 @@ NotebookLM, dame el análisis y crea una infografía…":
 
 Mantén al usuario informado entre pasos con una línea breve; la generación puede tardar
 varios minutos.
+
+## Pipeline de extracción y ampliación (media-extract)
+
+Cuando el usuario pida extraer, transcribir, resumir o ampliar videos (su colección de
+TikTok, videos de YouTube, reels o posts de Instagram, enlaces, clases grabadas):
+
+1. Si no indicó qué procesar, pregúntale. `slug` = nombre corto; salida en `media/<slug>/`.
+2. Colecciones o listas: primero `--list-only` y di cuántos videos hay.
+3. Ejecuta `media_extract.py` (TikTok privado o Instagram: cookies del navegador o
+   `~/.config/media-extract/cookies.txt`; nunca pidas contraseñas ni leas las cookies).
+4. Por cada video: lee `ficha.md` y `transcript.md`, mira `contact_sheet_*.jpg` (y los
+   fotogramas con texto) y escribe `ampliado.md` con la plantilla de la habilidad.
+5. Con varios videos, escribe `media/<slug>/informe.md`. Opcional: sube las
+   transcripciones a NotebookLM como archivos.
+6. Resume: procesados/fallidos, rutas de los archivos y hallazgos principales.

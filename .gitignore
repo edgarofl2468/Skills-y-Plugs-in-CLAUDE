@@ -1,9 +1,10 @@
 .venv/
-# Descargas de media-extract (videos, audio, fotogramas): pesadas y con derechos de terceros
-media/
 __pycache__/
 *.pyc
 # Credenciales de NotebookLM: nunca al repositorio
 .notebooklm/
 storage_state.json
 master_token.json
+# media-extract: salidas (audio, fotogramas, videos) y cookies de sesión: nunca al repositorio
+media/
+*cookies*.txt
